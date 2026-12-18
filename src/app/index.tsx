@@ -1,98 +1,97 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Link } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { ExerciseAnimation } from '@/components/exercise-animation';
+import { Colors, Spacing } from '@/constants/theme';
+import { EXERCISES, GROUP_ORDER, type Exercise } from '@/data/exercises';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+const matches = (e: Exercise, q: string) =>
+  [e.name, e.equipment, ...e.primary, ...e.secondary].some((s) => s.toLowerCase().includes(q));
+
+export default function LibraryScreen() {
+  const [query, setQuery] = useState('');
+
+  const sections = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const found = q ? EXERCISES.filter((e) => matches(e, q)) : EXERCISES;
+    return GROUP_ORDER.map((group) => ({
+      title: group,
+      data: found.filter((e) => e.group === group),
+    })).filter((s) => s.data.length > 0);
+  }, [query]);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <SectionList
+      sections={sections}
+      keyExtractor={(e) => e.id}
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
+      stickySectionHeadersEnabled={false}
+      contentContainerStyle={styles.content}
+      ListHeaderComponent={
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Zoek op toestel, oefening of spier"
+          placeholderTextColor={Colors.textSecondary}
+          style={styles.search}
+          autoCorrect={false}
+          clearButtonMode="while-editing"
+          accessibilityLabel="Zoek een oefening"
+        />
+      }
+      ListEmptyComponent={<Text style={styles.empty}>Geen oefeningen gevonden.</Text>}
+      renderSectionHeader={({ section }) => <Text style={styles.section}>{section.title}</Text>}
+      renderItem={({ item }) => (
+        <Link href={{ pathname: '/exercise/[id]', params: { id: item.id } }} asChild>
+          <Pressable
+            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.name}, ${item.primary.join(', ')}`}>
+            <ExerciseAnimation anim={item.anim} size={64} playing={false} />
+            <View style={styles.rowText}>
+              <Text style={styles.name}>{item.name}</Text>
+              <Text style={styles.meta}>{item.primary.join(' · ')}</Text>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </Pressable>
+        </Link>
+      )}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
+  content: { padding: Spacing.three, paddingBottom: Spacing.five },
+  search: {
+    backgroundColor: Colors.card,
+    color: Colors.text,
+    borderRadius: 12,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+    minHeight: 48,
+    fontSize: 16,
   },
+  section: {
+    color: Colors.textSecondary,
+    fontSize: 13,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    marginTop: Spacing.four,
+    marginBottom: Spacing.two,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    paddingVertical: Spacing.two,
+    minHeight: 72,
+  },
+  rowPressed: { opacity: 0.6 },
+  rowText: { flex: 1, gap: 2 },
+  name: { color: Colors.text, fontSize: 17, fontWeight: '600' },
+  meta: { color: Colors.textSecondary, fontSize: 14 },
+  chevron: { color: Colors.textSecondary, fontSize: 24 },
+  empty: { color: Colors.textSecondary, fontSize: 16, marginTop: Spacing.four, textAlign: 'center' },
 });
