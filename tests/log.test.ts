@@ -13,10 +13,12 @@ import {
   monthGrid,
   parseNumber,
   personalRecord,
+  plural,
   previousSession,
   progressSeries,
   sanitizeEntries,
   sessionsFor,
+  stepReps,
   stepWeight,
   validateCardio,
   validateStrength,
@@ -291,4 +293,20 @@ test('stepWeight en formatClock', () => {
   assert.equal(formatClock(65), '1:05');
   assert.equal(formatClock(0.2), '0:01');
   assert.equal(formatClock(-3), '0:00');
+});
+
+test('stepReps blijft een geheel getal van minstens 1', () => {
+  assert.equal(stepReps('8', 1), '9');
+  assert.equal(stepReps('8', -1), '7');
+  assert.equal(stepReps('1', -1), '1');
+  assert.equal(stepReps('', 1), '1');
+  assert.equal(stepReps('', -1), '1');
+  assert.equal(stepReps('abc', 1), '1');
+  assert.equal(stepReps('1000', 1), '1000');
+});
+
+test('plural kiest enkelvoud alleen bij 1', () => {
+  assert.equal(plural(0, 'training', 'trainingen'), '0 trainingen');
+  assert.equal(plural(1, 'training', 'trainingen'), '1 training');
+  assert.equal(plural(2, 'gelogde set', 'gelogde sets'), '2 gelogde sets');
 });

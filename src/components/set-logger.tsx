@@ -12,6 +12,7 @@ import {
   formatNumber,
   isNewRecord,
   previousSession,
+  stepReps,
   stepWeight,
   validateCardio,
   validateStrength,
@@ -92,6 +93,16 @@ export function SetLogger({ exercise }: { exercise: Exercise }) {
     const timer = setTimeout(() => setRemoved(null), 5000);
     return () => clearTimeout(timer);
   }, [removed]);
+
+  // Zodra je een veld aanpast, verdwijnt de foutmelding van de vorige poging.
+  const changeA = (value: string) => {
+    setA(value);
+    setError('');
+  };
+  const changeB = (value: string) => {
+    setB(value);
+    setError('');
+  };
 
   const submit = () => {
     let values: {
@@ -194,13 +205,13 @@ export function SetLogger({ exercise }: { exercise: Exercise }) {
         <Field
           label={cardio ? 'Minuten' : 'Gewicht (kg)'}
           value={first}
-          onChange={setA}
+          onChange={changeA}
           testID={`input-a-${exercise.id}`}
         />
         <Field
           label={cardio ? 'Afstand (km)' : 'Herhalingen'}
           value={second}
-          onChange={setB}
+          onChange={changeB}
           whole={!cardio}
           testID={`input-b-${exercise.id}`}
         />
@@ -214,19 +225,37 @@ export function SetLogger({ exercise }: { exercise: Exercise }) {
         </Pressable>
       </View>
       {!cardio && (
-        <View style={styles.steps}>
-          <Step
-            label="− 2,5"
-            hint="2,5 kilo minder"
-            onPress={() => setA(stepWeight(first, -2.5))}
-            testID={`minus-${exercise.id}`}
-          />
-          <Step
-            label="+ 2,5"
-            hint="2,5 kilo meer"
-            onPress={() => setA(stepWeight(first, 2.5))}
-            testID={`plus-${exercise.id}`}
-          />
+        <View style={styles.row}>
+          <View style={styles.steps}>
+            <Step
+              label="− 2,5"
+              hint="2,5 kilo minder"
+              onPress={() => changeA(stepWeight(first, -2.5))}
+              testID={`minus-${exercise.id}`}
+            />
+            <Step
+              label="+ 2,5"
+              hint="2,5 kilo meer"
+              onPress={() => changeA(stepWeight(first, 2.5))}
+              testID={`plus-${exercise.id}`}
+            />
+          </View>
+          <View style={styles.steps}>
+            <Step
+              label="− 1"
+              hint="1 herhaling minder"
+              onPress={() => changeB(stepReps(second, -1))}
+              testID={`reps-minus-${exercise.id}`}
+            />
+            <Step
+              label="+ 1"
+              hint="1 herhaling meer"
+              onPress={() => changeB(stepReps(second, 1))}
+              testID={`reps-plus-${exercise.id}`}
+            />
+          </View>
+          {/* Even breed als het vinkje erboven, zodat de knoppen onder hun veld staan. */}
+          <View style={styles.saveSpacer} />
         </View>
       )}
       {error !== '' && (
@@ -301,16 +330,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   saveText: { color: Colors.onAccent, fontSize: 24, fontWeight: '800' },
-  steps: { flexDirection: 'row', gap: Spacing.two },
+  steps: { flex: 1, flexDirection: 'row', gap: Spacing.one },
+  saveSpacer: { width: 60 },
   stepButton: {
+    flex: 1,
     minHeight: 48,
-    minWidth: 72,
+    minWidth: 48,
     borderRadius: 10,
     backgroundColor: Colors.cardRaised,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: Spacing.one,
   },
-  stepText: { color: Colors.text, fontSize: 16, fontWeight: '700' },
+  stepText: { color: Colors.text, fontSize: 15, fontWeight: '700' },
   error: { color: Colors.dangerText, fontSize: 14 },
 });

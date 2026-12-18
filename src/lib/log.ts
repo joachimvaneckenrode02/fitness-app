@@ -291,6 +291,17 @@ export function stepWeight(text: string, step: number): string {
   return formatNumber(Math.max(0, Math.min(1000, current + step)));
 }
 
+/** Past het aantal herhalingen aan met een stap; blijft een geheel getal van minstens 1. */
+export function stepReps(text: string, step: number): string {
+  const current = Math.round(parseNumber(text) ?? 0);
+  return String(Math.max(1, Math.min(1000, current + step)));
+}
+
+/** "1 training" of "3 trainingen": het aantal met het juiste enkelvoud of meervoud. */
+export function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
 /** "1:05" voor 65 seconden. */
 export function formatClock(seconds: number): string {
   const s = Math.max(0, Math.ceil(seconds));

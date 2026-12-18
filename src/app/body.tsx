@@ -113,7 +113,12 @@ export default function BodyScreen() {
         </Text>
       ) : (
         <View style={styles.card}>
-          <LineChart points={points} unit={measure.unit} width={inner} />
+          <LineChart
+            points={points}
+            unit={measure.unit}
+            width={inner}
+            noun={['meting', 'metingen']}
+          />
         </View>
       )}
 

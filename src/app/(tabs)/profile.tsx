@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Colors, Spacing } from '@/constants/theme';
 import { EXERCISES } from '@/data/exercises';
-import { workoutDays } from '@/lib/log';
+import { plural, workoutDays } from '@/lib/log';
 import { useStore } from '@/lib/store';
 
 export default function ProfileScreen() {
@@ -17,8 +17,9 @@ export default function ProfileScreen() {
       <View style={styles.card}>
         <Text style={styles.heading}>Jouw gegevens</Text>
         <Text style={styles.text} testID="profile-summary">
-          {workoutDays(entries).length} trainingen, {entries.length} gelogde sets en{' '}
-          {measurements.length} lichaamsmetingen.
+          {plural(workoutDays(entries).length, 'training', 'trainingen')},{' '}
+          {plural(entries.length, 'gelogde set', 'gelogde sets')} en{' '}
+          {plural(measurements.length, 'lichaamsmeting', 'lichaamsmetingen')}.
         </Text>
         <Text style={styles.muted}>
           Alles wordt alleen op dit toestel bewaard. Er is geen account en er gaat niets naar het

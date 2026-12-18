@@ -2,15 +2,26 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 
 import { Colors, Spacing } from '@/constants/theme';
-import { formatDate, formatNumber, type Point } from '@/lib/log';
+import { formatDate, formatNumber, plural, type Point } from '@/lib/log';
 
-type Props = { points: Point[]; unit: string; width: number };
+type Props = {
+  points: Point[];
+  unit: string;
+  width: number;
+  /** Wat één punt voorstelt, in enkelvoud en meervoud. Standaard een trainingsdag. */
+  noun?: [one: string, many: string];
+};
 
 const HEIGHT = 150;
 const PAD = 14;
 
-/** Eenvoudige lijngrafiek: één punt per trainingsdag. */
-export function LineChart({ points, unit, width }: Props) {
+/** Eenvoudige lijngrafiek: één punt per dag. */
+export function LineChart({
+  points,
+  unit,
+  width,
+  noun = ['trainingsdag', 'trainingsdagen'],
+}: Props) {
   if (points.length === 0) return null;
   const values = points.map((p) => p.value);
   const min = Math.min(...values);
@@ -29,7 +40,7 @@ export function LineChart({ points, unit, width }: Props) {
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`Grafiek met ${points.length} trainingsdagen. Laatste waarde ${formatNumber(last.value)} ${unit}.`}>
+      accessibilityLabel={`Grafiek met ${plural(points.length, noun[0], noun[1])}. Laatste waarde ${formatNumber(last.value)} ${unit}.`}>
       <View style={styles.headline}>
         <Text style={styles.big} testID="chart-latest">
           {formatNumber(last.value)} {unit}
