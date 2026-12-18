@@ -1,5 +1,10 @@
 import type { AnimDef, Prop, Ref } from '@/animation/figure';
 
+import { BODY } from './exercises-body';
+import { CABLES } from './exercises-cables';
+import { FREE } from './exercises-free';
+import { MACHINES } from './exercises-machines';
+
 export type EquipmentGroup =
   | 'Cardio'
   | 'Toestellen: benen en billen'
@@ -47,7 +52,7 @@ const barbell = (at: Ref, plate: number): Prop[] => [
   { k: 'circle', at, r: 2.5, c: 'gear', front: true },
 ];
 
-export const EXERCISES: Exercise[] = [
+const BASE: Exercise[] = [
   {
     id: 'leg-press',
     name: 'Leg press',
@@ -1689,5 +1694,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
 ];
+
+export const EXERCISES: Exercise[] = [...BASE, ...MACHINES, ...CABLES, ...FREE, ...BODY];
 
 export const getExercise = (id: string) => EXERCISES.find((e) => e.id === id);
