@@ -46,9 +46,13 @@ type Store = {
   startRest: (seconds: number) => void;
   stopRest: () => void;
   addEntry: (entry: Omit<LogEntry, 'id' | 'ts' | 'date'>) => void;
-  removeEntry: (id: string) => void;
-  /** Zet een verwijderde set terug (ongedaan maken). */
-  restoreEntry: (entry: LogEntry) => void;
+  /** Verwijdert een set; ze blijft kort beschikbaar om terug te zetten. */
+  removeEntry: (entry: LogEntry) => void;
+  /** De laatst verwijderde set, zolang "Ongedaan maken" nog kan. */
+  removedEntry: LogEntry | null;
+  /** Zet de laatst verwijderde set terug. */
+  undoRemove: () => void;
+  dismissRemoved: () => void;
   addToToday: (exerciseId: string) => void;
   removeFromToday: (exerciseId: string) => void;
   clearAll: () => void;
@@ -146,22 +150,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const removeEntry = useCallback((id: string) => {
+  const [removedEntry, setRemovedEntry] = useState<LogEntry | null>(null);
+
+  const removeEntry = useCallback((entry: LogEntry) => {
     setEntries((prev) => {
-      const next = prev.filter((e) => e.id !== id);
+      const next = prev.filter((e) => e.id !== entry.id);
       save(ENTRIES_KEY, next);
       return next;
     });
+    setRemovedEntry(entry);
   }, []);
 
-  const restoreEntry = useCallback((entry: LogEntry) => {
+  const undoRemove = useCallback(() => {
+    const entry = removedEntry;
+    if (!entry) return;
     setEntries((prev) => {
       if (prev.some((e) => e.id === entry.id)) return prev;
-      const next = [...prev, entry].sort((a, b) => a.ts - b.ts);
+      const next = [...prev, entry].sort((x, y) => x.ts - y.ts);
       save(ENTRIES_KEY, next);
       return next;
     });
-  }, []);
+    setRemovedEntry(null);
+  }, [removedEntry]);
+
+  const dismissRemoved = useCallback(() => setRemovedEntry(null), []);
 
   const setNote = useCallback((exerciseId: string, text: string) => {
     setNotes((prev) => {
@@ -227,6 +239,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setNotes({});
     setMeasurements([]);
     setRestEnd(null);
+    setRemovedEntry(null);
     AsyncStorage.multiRemove([ENTRIES_KEY, PLAN_KEY, NOTES_KEY, BODY_KEY]).catch(() => {});
   }, []);
 
@@ -245,7 +258,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       stopRest,
       addEntry,
       removeEntry,
-      restoreEntry,
+      removedEntry,
+      undoRemove,
+      dismissRemoved,
       addToToday,
       removeFromToday,
       clearAll,
@@ -264,7 +279,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       stopRest,
       addEntry,
       removeEntry,
-      restoreEntry,
+      removedEntry,
+      undoRemove,
+      dismissRemoved,
       addToToday,
       removeFromToday,
       clearAll,

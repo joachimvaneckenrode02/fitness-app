@@ -7,6 +7,7 @@ import { Button } from '@/components/button';
 import { ExerciseAnimation } from '@/components/exercise-animation';
 import { RestBar } from '@/components/rest-bar';
 import { SetLogger } from '@/components/set-logger';
+import { UndoBar } from '@/components/undo-bar';
 import { Colors, Spacing } from '@/constants/theme';
 import { getExercise } from '@/data/exercises';
 import { dateKey, formatDate } from '@/lib/log';
@@ -115,6 +116,7 @@ export default function TodayScreen() {
           testID="add-exercise"
         />
       </ScrollView>
+      <UndoBar />
       <RestBar />
     </View>
   );

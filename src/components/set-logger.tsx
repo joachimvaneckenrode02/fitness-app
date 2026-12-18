@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Colors, Spacing } from '@/constants/theme';
@@ -17,7 +17,6 @@ import {
   stepWeight,
   validateCardio,
   validateStrength,
-  type LogEntry,
 } from '@/lib/log';
 import { REST_SECONDS, useStore } from '@/lib/store';
 
@@ -70,7 +69,7 @@ function Step(props: { label: string; hint: string; onPress: () => void; testID:
  * zodat dezelfde set herhalen één tik op het vinkje is.
  */
 export function SetLogger({ exercise }: { exercise: Exercise }) {
-  const { entries, addEntry, removeEntry, restoreEntry, startRest } = useStore();
+  const { entries, addEntry, removeEntry, startRest } = useStore();
   const today = dateKey(new Date());
   const cardio = exercise.kind === 'cardio';
   const noun = cardio ? 'Sessie' : 'Set';
@@ -84,16 +83,8 @@ export function SetLogger({ exercise }: { exercise: Exercise }) {
   const [b, setB] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [record, setRecord] = useState('');
-  const [removed, setRemoved] = useState<LogEntry | null>(null);
   const first = a ?? text(cardio ? suggestion?.minutes : suggestion?.weight);
   const second = b ?? text(cardio ? suggestion?.km : suggestion?.reps);
-
-  // "Ongedaan maken" blijft vijf seconden staan.
-  useEffect(() => {
-    if (!removed) return;
-    const timer = setTimeout(() => setRemoved(null), 5000);
-    return () => clearTimeout(timer);
-  }, [removed]);
 
   // Zodra je een veld aanpast, verdwijnt de foutmelding van de vorige poging.
   const changeA = (value: string) => {
@@ -167,8 +158,7 @@ export function SetLogger({ exercise }: { exercise: Exercise }) {
           </Text>
           <Pressable
             onPress={() => {
-              removeEntry(e.id);
-              setRemoved(e);
+              removeEntry(e);
               setRecord('');
             }}
             hitSlop={4}
@@ -186,22 +176,6 @@ export function SetLogger({ exercise }: { exercise: Exercise }) {
           accessibilityLiveRegion="polite"
           testID={`record-${exercise.id}`}>
           <Text style={styles.recordText}>★ Nieuw persoonlijk record: {record}</Text>
-        </View>
-      )}
-      {removed && (
-        <View style={styles.undo} accessibilityLiveRegion="polite">
-          <Text style={styles.undoText}>{noun} verwijderd.</Text>
-          <Pressable
-            onPress={() => {
-              restoreEntry(removed);
-              setRemoved(null);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Verwijderen ongedaan maken"
-            testID={`undo-${exercise.id}`}
-            style={styles.undoButton}>
-            <Text style={styles.undoAction}>Ongedaan maken</Text>
-          </Pressable>
         </View>
       )}
       <View style={styles.row}>
@@ -299,18 +273,6 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
   },
   recordText: { color: Colors.onAccent, fontSize: 15, fontWeight: '700' },
-  undo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  undoText: { color: Colors.textSecondary, fontSize: 14 },
-  undoButton: {
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.two,
-  },
-  undoAction: { color: Colors.accent, fontSize: 15, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two },
   field: { flex: 1, gap: Spacing.one },
   fieldLabel: { color: Colors.textSecondary, fontSize: 13 },
