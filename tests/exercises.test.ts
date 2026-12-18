@@ -66,3 +66,40 @@ test('phase loopt vloeiend van 0 naar 1 en terug', () => {
   assert.ok(Math.abs(phase(2, 2)) < 1e-9);
   assert.ok(Math.abs(phase(0.5, 2) - 0.5) < 1e-9);
 });
+
+test('bij hangende oefeningen raken de voeten de vloer niet', () => {
+  for (const id of [
+    'pull-up',
+    'chin-up',
+    'assisted-pull-up',
+    'hanging-knee-raise',
+    'dip',
+    'assisted-dip',
+  ]) {
+    const e = getExercise(id);
+    assert.ok(e, id);
+    const floor = (e.anim.ground ?? 108) + 3;
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      for (const s of buildShapes(e.anim, t)) {
+        if (s.k === 'line' && s.c === 'body') {
+          assert.ok(
+            Math.max(s.y1, s.y2) <= floor - 6,
+            `${id} op ${t}: voet op ${Math.max(s.y1, s.y2)}`,
+          );
+        }
+      }
+    }
+  }
+});
+
+test('bij optrekken gaat het hoofd niet door de stang', () => {
+  for (const id of ['pull-up', 'chin-up', 'assisted-pull-up']) {
+    const e = getExercise(id)!;
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const head = buildShapes(e.anim, t).find((s) => s.k === 'circle' && s.c === 'body');
+      assert.ok(head && head.k === 'circle');
+      const gap = Math.hypot(head.cx - 60, head.cy - 13) - head.r - 3;
+      assert.ok(gap >= 1, `${id} op ${t}: hoofd raakt de stang (${gap.toFixed(1)})`);
+    }
+  }
+});

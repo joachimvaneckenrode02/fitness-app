@@ -368,8 +368,8 @@ export const MACHINES: Exercise[] = [
     ['Jezelf laten vallen op de terugweg.', 'Maar halverwege omhoog komen.'],
     anim(
       { ...HANG, leg: U(20, -85) },
-      { hip: [58, 74] },
-      { hip: [55, 56] },
+      { hip: [54, 74] },
+      { hip: [44, 48], torso: 176 },
       [...PULLUP_BAR, ...KNEE_PAD],
       {
         ground: 112,

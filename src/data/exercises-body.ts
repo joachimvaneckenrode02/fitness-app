@@ -61,7 +61,9 @@ export const BODY: Exercise[] = [
       'Laat jezelf langzaam zakken tot je armen gestrekt zijn.',
     ],
     ['Met je benen schoppen om hoger te komen.', 'Maar halverwege zakken.'],
-    anim({ ...HANG, leg: U(18, -50) }, { hip: [58, 74] }, { hip: [57, 55] }, BAR, { ground: 112 }),
+    anim({ ...HANG, leg: U(25, -80) }, { hip: [54, 74] }, { hip: [44, 48], torso: 176 }, BAR, {
+      ground: 112,
+    }),
   ),
   ex(
     'plank',
@@ -152,7 +154,7 @@ export const BODY: Exercise[] = [
       'Laat je benen langzaam zakken zonder te slingeren.',
     ],
     ['Heen en weer slingeren.', 'Alleen je benen optillen zonder je buik aan te spannen.'],
-    anim(HANG, { leg: U(10, -55) }, { leg: U(98, 4) }, BAR, { ground: 112 }),
+    anim(HANG, { leg: U(10, -75) }, { leg: U(98, 4) }, BAR, { ground: 112 }),
   ),
   ex(
     'russian-twist',

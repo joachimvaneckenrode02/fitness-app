@@ -1072,16 +1072,17 @@ const BASE: Exercise[] = [
     ],
     anim: {
       from: {
-        hip: [58, 74],
+        hip: [54, 74],
         torso: 178,
         arm: { to: [60, 15] },
-        leg: { u: 10, l: -65 },
+        leg: { u: 15, l: -85 },
       },
+      // Bovenaan komt het hoofd achter de stang uit, niet erdoorheen.
       to: {
-        hip: [55, 56],
-        torso: 178,
+        hip: [44, 48],
+        torso: 176,
         arm: { to: [60, 15] },
-        leg: { u: 10, l: -65 },
+        leg: { u: 15, l: -85 },
       },
       ground: 112,
       props: [
@@ -1118,13 +1119,13 @@ const BASE: Exercise[] = [
         hip: [58, 60],
         torso: 180,
         arm: { to: [60, 60], bend: -1 },
-        leg: { u: 8, l: -60 },
+        leg: { u: 15, l: -85 },
       },
       to: {
         hip: [52, 76],
         torso: 170,
         arm: { to: [60, 60], bend: -1 },
-        leg: { u: 8, l: -60 },
+        leg: { u: 15, l: -85 },
       },
       props: [
         { k: 'line', a: [48, 62], b: [74, 62], w: 3, c: 'accent', front: true },

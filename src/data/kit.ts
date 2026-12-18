@@ -50,7 +50,7 @@ export const LIE: Partial<Pose> = { hip: [72, 72], torso: -90, arm: T(42, 43), l
 export const INCLINE: Partial<Pose> = { hip: [62, 82], torso: 215, leg: U(80, 5) };
 export const BENT: Partial<Pose> = { plant: [50, 108], torso: 122, leg: U(28, -12) };
 export const FRONT: Partial<Pose> = { hip: [60, 60], torso: 180, leg: U(7, 0) };
-export const HANG: Partial<Pose> = { hip: [58, 74], torso: 178, arm: T(60, 15), leg: U(10, -65) };
+export const HANG: Partial<Pose> = { hip: [54, 74], torso: 178, arm: T(60, 15), leg: U(15, -85) };
 export const SQUAT_UP: Partial<Pose> = { plant: [56, 108], torso: 177, leg: U(3, -3) };
 export const SQUAT_DOWN: Partial<Pose> = { plant: [56, 108], torso: 148, leg: U(82, -26) };
 
