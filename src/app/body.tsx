@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 
 import { LineChart } from '@/components/line-chart';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing, type Palette } from '@/constants/theme';
 import {
   MEASURES,
   measurementsFor,
@@ -21,9 +21,12 @@ import {
 import { tap } from '@/lib/haptics';
 import { dateKey, formatDate, formatNumber } from '@/lib/log';
 import { useStore } from '@/lib/store';
+import { useColors, useThemed } from '@/lib/theme';
 
 /** Lichaamsmaten invullen en opvolgen: gewicht, vetpercentage en omtrekken. */
 export default function BodyScreen() {
+  const Colors = useColors();
+  const styles = useThemed(makeStyles);
   const { measurements, addMeasurement, removeMeasurement } = useStore();
   const { width } = useWindowDimensions();
   const [key, setKey] = useState<MeasureKey>('weight');
@@ -142,68 +145,69 @@ export default function BodyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    padding: Spacing.three,
-    paddingBottom: Spacing.five,
-    gap: Spacing.three,
-    width: '100%',
-    maxWidth: 600,
-    alignSelf: 'center',
-  },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: {
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
-    borderRadius: 24,
-    backgroundColor: Colors.card,
-  },
-  chipOn: { backgroundColor: Colors.accent },
-  chipText: { color: Colors.text, fontSize: 15, fontWeight: '600' },
-  chipTextOn: { color: Colors.onAccent },
-  card: {
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: Spacing.three,
-    gap: Spacing.two,
-  },
-  label: { color: Colors.textSecondary, fontSize: 14 },
-  row: { flexDirection: 'row', gap: Spacing.two },
-  input: {
-    flex: 1,
-    minWidth: 0,
-    backgroundColor: Colors.background,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    color: Colors.text,
-    fontSize: 22,
-    fontWeight: '700',
-    minHeight: 52,
-    paddingHorizontal: Spacing.three,
-  },
-  save: {
-    width: 60,
-    height: 52,
-    borderRadius: 10,
-    backgroundColor: Colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  saveText: { color: Colors.onAccent, fontSize: 24, fontWeight: '800' },
-  muted: { color: Colors.textSecondary, fontSize: 15, lineHeight: 21 },
-  error: { color: Colors.dangerText, fontSize: 14 },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-    borderRadius: 12,
-    paddingLeft: Spacing.three,
-    minHeight: 52,
-  },
-  itemDate: { color: Colors.textSecondary, fontSize: 15, flex: 1 },
-  itemValue: { color: Colors.text, fontSize: 17, fontWeight: '700' },
-  remove: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  removeText: { color: Colors.textSecondary, fontSize: 16 },
-});
+const makeStyles = (Colors: Palette) =>
+  StyleSheet.create({
+    content: {
+      padding: Spacing.three,
+      paddingBottom: Spacing.five,
+      gap: Spacing.three,
+      width: '100%',
+      maxWidth: 600,
+      alignSelf: 'center',
+    },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+    chip: {
+      minHeight: 48,
+      justifyContent: 'center',
+      paddingHorizontal: Spacing.three,
+      borderRadius: 24,
+      backgroundColor: Colors.card,
+    },
+    chipOn: { backgroundColor: Colors.accent },
+    chipText: { color: Colors.text, fontSize: 15, fontWeight: '600' },
+    chipTextOn: { color: Colors.onAccent },
+    card: {
+      backgroundColor: Colors.card,
+      borderRadius: 16,
+      padding: Spacing.three,
+      gap: Spacing.two,
+    },
+    label: { color: Colors.textSecondary, fontSize: 14 },
+    row: { flexDirection: 'row', gap: Spacing.two },
+    input: {
+      flex: 1,
+      minWidth: 0,
+      backgroundColor: Colors.background,
+      borderColor: Colors.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      color: Colors.text,
+      fontSize: 22,
+      fontWeight: '700',
+      minHeight: 52,
+      paddingHorizontal: Spacing.three,
+    },
+    save: {
+      width: 60,
+      height: 52,
+      borderRadius: 10,
+      backgroundColor: Colors.accent,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    saveText: { color: Colors.onAccent, fontSize: 24, fontWeight: '800' },
+    muted: { color: Colors.textSecondary, fontSize: 15, lineHeight: 21 },
+    error: { color: Colors.dangerText, fontSize: 14 },
+    item: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: Colors.card,
+      borderRadius: 12,
+      paddingLeft: Spacing.three,
+      minHeight: 52,
+    },
+    itemDate: { color: Colors.textSecondary, fontSize: 15, flex: 1 },
+    itemValue: { color: Colors.text, fontSize: 17, fontWeight: '700' },
+    remove: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+    removeText: { color: Colors.textSecondary, fontSize: 16 },
+  });

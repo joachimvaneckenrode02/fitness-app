@@ -40,8 +40,8 @@ const BIKE: Prop[] = [
   line([58, 88], [56, 110]),
   line([60, 88], J('foot', 3), 2.5, 'accent', true),
 ];
-const SUPINE = { hip: [56, 100] as [number, number], torso: -90 };
-const ALL_FOURS = { hip: [44, 80] as [number, number], torso: 101.5, toe: -90 };
+const SUPINE = { hip: [64, 100] as [number, number], torso: -90 };
+const ALL_FOURS = { hip: [50, 80] as [number, number], torso: 101.5, toe: -90 };
 
 export const BODY: Exercise[] = [
   ex(
@@ -198,8 +198,8 @@ export const BODY: Exercise[] = [
     ['Je billen omhoog steken.', 'Je handen te ver naar voren zetten.'],
     anim(
       { hip: [64.8, 86.8], torso: 111, arm: T(92.8, 106, -1), toe: 10 },
-      { leg: U(-69, -69), leg2: U(48, -70) },
-      { leg: U(48, -70), leg2: U(-69, -69) },
+      { leg: T(20, 104, -1), leg2: T(60, 104, -1) },
+      { leg: T(60, 104, -1), leg2: T(20, 104, -1) },
       [],
       { ground: 110, period: 1 },
     ),
@@ -224,7 +224,7 @@ export const BODY: Exercise[] = [
     anim(
       {},
       { hip: [50, 88], torso: 120, arm: U(8, 8), leg: U(100, -28) },
-      { hip: [56, 56], torso: 180, arm: U(172, 176), leg: U(3, -3) },
+      { hip: [56, 60], torso: 180, arm: U(165, 170), leg: U(3, -3) },
       [],
       { period: 1.8 },
     ),
@@ -413,7 +413,7 @@ export const BODY: Exercise[] = [
     anim(
       { ...ALL_FOURS, arm2: U(0, 0), leg2: U(0, -90) },
       { arm: U(0, 0), leg: U(0, -90) },
-      { arm: U(98, 100), leg: U(-88, -88) },
+      { arm: U(98, 100), leg: U(-88, -88), toe: 0 },
       mat(106),
       { ground: 106 },
     ),

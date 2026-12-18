@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing, type Palette } from '@/constants/theme';
 import { success } from '@/lib/haptics';
 import { formatClock } from '@/lib/log';
 import { useStore } from '@/lib/store';
 import { useKeyboardVisible } from '@/lib/use-keyboard-visible';
+import { useThemed } from '@/lib/theme';
 
 /** Balk met de aflopende rusttijd. Start vanzelf na elke krachtset. */
 export function RestBar() {
+  const styles = useThemed(makeStyles);
   const { restEnd, startRest, stopRest } = useStore();
   const [now, setNow] = useState(() => Date.now());
   const typing = useKeyboardVisible();
@@ -70,37 +72,38 @@ export function RestBar() {
   );
 }
 
-const styles = StyleSheet.create({
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    backgroundColor: Colors.cardRaised,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    paddingHorizontal: Spacing.three,
-    minHeight: 60,
-  },
-  barDone: { backgroundColor: Colors.accent },
-  text: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: Spacing.two,
-  },
-  label: { color: Colors.textSecondary, fontSize: 15, fontWeight: '600' },
-  onDone: { color: Colors.onAccent },
-  clock: {
-    color: Colors.text,
-    fontSize: 30,
-    fontWeight: '800',
-    fontVariant: ['tabular-nums'],
-  },
-  button: {
-    minHeight: 48,
-    minWidth: 48,
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.two,
-  },
-  buttonText: { color: Colors.accent, fontSize: 16, fontWeight: '700' },
-});
+const makeStyles = (Colors: Palette) =>
+  StyleSheet.create({
+    bar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.two,
+      backgroundColor: Colors.cardRaised,
+      borderTopWidth: 1,
+      borderTopColor: Colors.border,
+      paddingHorizontal: Spacing.three,
+      minHeight: 60,
+    },
+    barDone: { backgroundColor: Colors.accent },
+    text: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      gap: Spacing.two,
+    },
+    label: { color: Colors.textSecondary, fontSize: 15, fontWeight: '600' },
+    onDone: { color: Colors.onAccent },
+    clock: {
+      color: Colors.text,
+      fontSize: 30,
+      fontWeight: '800',
+      fontVariant: ['tabular-nums'],
+    },
+    button: {
+      minHeight: 48,
+      minWidth: 48,
+      justifyContent: 'center',
+      paddingHorizontal: Spacing.two,
+    },
+    buttonText: { color: Colors.accent, fontSize: 16, fontWeight: '700' },
+  });

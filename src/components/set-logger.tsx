@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing, type Palette } from '@/constants/theme';
 import type { Exercise } from '@/data/exercises';
 import { success, tap } from '@/lib/haptics';
 import {
@@ -19,6 +19,7 @@ import {
   validateStrength,
 } from '@/lib/log';
 import { REST_SECONDS, useStore } from '@/lib/store';
+import { useColors, useThemed } from '@/lib/theme';
 
 const text = (n: number | undefined) => (n === undefined || n === 0 ? '' : formatNumber(n));
 
@@ -29,6 +30,8 @@ function Field(props: {
   whole?: boolean;
   testID: string;
 }) {
+  const Colors = useColors();
+  const styles = useThemed(makeStyles);
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{props.label}</Text>
@@ -51,6 +54,7 @@ function Field(props: {
 }
 
 function Step(props: { label: string; hint: string; onPress: () => void; testID: string }) {
+  const styles = useThemed(makeStyles);
   return (
     <Pressable
       onPress={props.onPress}
@@ -69,6 +73,7 @@ function Step(props: { label: string; hint: string; onPress: () => void; testID:
  * zodat dezelfde set herhalen één tik op het vinkje is.
  */
 export function SetLogger({ exercise }: { exercise: Exercise }) {
+  const styles = useThemed(makeStyles);
   const { entries, addEntry, removeEntry, startRest } = useStore();
   const today = dateKey(new Date());
   const cardio = exercise.kind === 'cardio';
@@ -246,69 +251,70 @@ export function SetLogger({ exercise }: { exercise: Exercise }) {
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: { gap: Spacing.two },
-  previous: { color: Colors.textSecondary, fontSize: 14, lineHeight: 20 },
-  logged: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.cardRaised,
-    borderRadius: 10,
-    paddingLeft: Spacing.three,
-    minHeight: 48,
-  },
-  done: { color: Colors.done, fontSize: 16, fontWeight: '800', width: 24 },
-  loggedIndex: { color: Colors.textSecondary, fontSize: 14, width: 64 },
-  loggedText: { color: Colors.text, fontSize: 16, fontWeight: '600', flex: 1 },
-  remove: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  removeText: { color: Colors.textSecondary, fontSize: 16 },
-  record: {
-    backgroundColor: Colors.record,
-    borderRadius: 10,
-    padding: Spacing.three,
-  },
-  recordText: { color: Colors.onAccent, fontSize: 15, fontWeight: '700' },
-  row: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two },
-  field: { flex: 1, gap: Spacing.one },
-  fieldLabel: { color: Colors.textSecondary, fontSize: 13 },
-  input: {
-    backgroundColor: Colors.background,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    color: Colors.text,
-    fontSize: 20,
-    fontWeight: '700',
-    minHeight: 52,
-    paddingHorizontal: Spacing.three,
-    minWidth: 0,
-  },
-  save: {
-    width: 60,
-    height: 52,
-    borderRadius: 10,
-    backgroundColor: Colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  saveText: { color: Colors.onAccent, fontSize: 24, fontWeight: '800' },
-  steps: { flex: 1, flexDirection: 'row', gap: Spacing.one },
-  saveSpacer: { width: 60 },
-  stepButton: {
-    flex: 1,
-    minHeight: 48,
-    minWidth: 48,
-    borderRadius: 10,
-    backgroundColor: Colors.cardRaised,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.one,
-  },
-  stepText: { color: Colors.text, fontSize: 15, fontWeight: '700' },
-  error: { color: Colors.dangerText, fontSize: 14 },
-});
+const makeStyles = (Colors: Palette) =>
+  StyleSheet.create({
+    wrap: { gap: Spacing.two },
+    previous: { color: Colors.textSecondary, fontSize: 14, lineHeight: 20 },
+    logged: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: Colors.cardRaised,
+      borderRadius: 10,
+      paddingLeft: Spacing.three,
+      minHeight: 48,
+    },
+    done: { color: Colors.done, fontSize: 16, fontWeight: '800', width: 24 },
+    loggedIndex: { color: Colors.textSecondary, fontSize: 14, width: 64 },
+    loggedText: { color: Colors.text, fontSize: 16, fontWeight: '600', flex: 1 },
+    remove: {
+      width: 48,
+      height: 48,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    removeText: { color: Colors.textSecondary, fontSize: 16 },
+    record: {
+      backgroundColor: Colors.record,
+      borderRadius: 10,
+      padding: Spacing.three,
+    },
+    recordText: { color: Colors.onRecord, fontSize: 15, fontWeight: '700' },
+    row: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two },
+    field: { flex: 1, gap: Spacing.one },
+    fieldLabel: { color: Colors.textSecondary, fontSize: 13 },
+    input: {
+      backgroundColor: Colors.background,
+      borderColor: Colors.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      color: Colors.text,
+      fontSize: 20,
+      fontWeight: '700',
+      minHeight: 52,
+      paddingHorizontal: Spacing.three,
+      minWidth: 0,
+    },
+    save: {
+      width: 60,
+      height: 52,
+      borderRadius: 10,
+      backgroundColor: Colors.accent,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    saveText: { color: Colors.onAccent, fontSize: 24, fontWeight: '800' },
+    steps: { flex: 1, flexDirection: 'row', gap: Spacing.one },
+    saveSpacer: { width: 60 },
+    stepButton: {
+      flex: 1,
+      minHeight: 48,
+      minWidth: 48,
+      borderRadius: 10,
+      backgroundColor: Colors.cardRaised,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: Spacing.one,
+    },
+    stepText: { color: Colors.text, fontSize: 15, fontWeight: '700' },
+    error: { color: Colors.dangerText, fontSize: 14 },
+  });

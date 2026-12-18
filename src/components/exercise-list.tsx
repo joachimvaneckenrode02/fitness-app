@@ -10,8 +10,9 @@ import {
 } from 'react-native';
 
 import { ExerciseAnimation } from '@/components/exercise-animation';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing, type Palette } from '@/constants/theme';
 import { EXERCISES, GROUP_ORDER, type EquipmentGroup, type Exercise } from '@/data/exercises';
+import { useColors, useThemed } from '@/lib/theme';
 
 const CHIP_LABEL: { [G in EquipmentGroup]: string } = {
   'Toestellen: benen en billen': 'Toestellen benen',
@@ -35,6 +36,8 @@ type Props = {
 
 /** Doorzoekbare lijst van alle oefeningen, gegroepeerd per soort toestel. */
 export function ExerciseList({ onSelect, selectedIds = [] }: Props) {
+  const Colors = useColors();
+  const styles = useThemed(makeStyles);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<EquipmentGroup | null>(null);
 
@@ -113,59 +116,60 @@ export function ExerciseList({ onSelect, selectedIds = [] }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  content: { padding: Spacing.three, paddingBottom: Spacing.five },
-  header: { gap: Spacing.two },
-  chips: { gap: Spacing.two, paddingVertical: Spacing.one },
-  chip: {
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
-    borderRadius: 24,
-    backgroundColor: Colors.card,
-  },
-  chipOn: { backgroundColor: Colors.accent },
-  chipText: { color: Colors.text, fontSize: 15, fontWeight: '600' },
-  chipTextOn: { color: Colors.onAccent },
-  search: {
-    backgroundColor: Colors.card,
-    color: Colors.text,
-    borderRadius: 12,
-    paddingHorizontal: Spacing.three,
-    minHeight: 48,
-    fontSize: 16,
-  },
-  section: {
-    color: Colors.textSecondary,
-    fontSize: 13,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginTop: Spacing.four,
-    marginBottom: Spacing.two,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingVertical: Spacing.two,
-    minHeight: 72,
-  },
-  rowPressed: { opacity: 0.6 },
-  rowText: { flex: 1, gap: 2 },
-  name: { color: Colors.text, fontSize: 17, fontWeight: '600' },
-  meta: { color: Colors.textSecondary, fontSize: 14 },
-  chevron: {
-    color: Colors.textSecondary,
-    fontSize: 24,
-    minWidth: 24,
-    textAlign: 'center',
-  },
-  check: { color: Colors.accent, fontSize: 20, fontWeight: '700' },
-  empty: {
-    color: Colors.textSecondary,
-    fontSize: 16,
-    marginTop: Spacing.four,
-    textAlign: 'center',
-  },
-});
+const makeStyles = (Colors: Palette) =>
+  StyleSheet.create({
+    content: { padding: Spacing.three, paddingBottom: Spacing.five },
+    header: { gap: Spacing.two },
+    chips: { gap: Spacing.two, paddingVertical: Spacing.one },
+    chip: {
+      minHeight: 48,
+      justifyContent: 'center',
+      paddingHorizontal: Spacing.three,
+      borderRadius: 24,
+      backgroundColor: Colors.card,
+    },
+    chipOn: { backgroundColor: Colors.accent },
+    chipText: { color: Colors.text, fontSize: 15, fontWeight: '600' },
+    chipTextOn: { color: Colors.onAccent },
+    search: {
+      backgroundColor: Colors.card,
+      color: Colors.text,
+      borderRadius: 12,
+      paddingHorizontal: Spacing.three,
+      minHeight: 48,
+      fontSize: 16,
+    },
+    section: {
+      color: Colors.textSecondary,
+      fontSize: 13,
+      fontWeight: '600',
+      textTransform: 'uppercase',
+      letterSpacing: 0.6,
+      marginTop: Spacing.four,
+      marginBottom: Spacing.two,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.three,
+      paddingVertical: Spacing.two,
+      minHeight: 72,
+    },
+    rowPressed: { opacity: 0.6 },
+    rowText: { flex: 1, gap: 2 },
+    name: { color: Colors.text, fontSize: 17, fontWeight: '600' },
+    meta: { color: Colors.textSecondary, fontSize: 14 },
+    chevron: {
+      color: Colors.textSecondary,
+      fontSize: 24,
+      minWidth: 24,
+      textAlign: 'center',
+    },
+    check: { color: Colors.accent, fontSize: 20, fontWeight: '700' },
+    empty: {
+      color: Colors.textSecondary,
+      fontSize: 16,
+      marginTop: Spacing.four,
+      textAlign: 'center',
+    },
+  });

@@ -3,7 +3,7 @@ import { AccessibilityInfo, Pressable, Text } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 
 import { buildShapes, phase, type AnimDef } from '@/animation/figure';
-import { Colors } from '@/constants/theme';
+import { useColors } from '@/lib/theme';
 
 type Props = {
   anim: AnimDef;
@@ -16,6 +16,7 @@ type Props = {
 
 /** Tekent het figuur met toestel en laat het tussen begin- en eindhouding bewegen. */
 export function ExerciseAnimation({ anim, size, playing = true, still = 0.5 }: Props) {
+  const Colors = useColors();
   const [animated, setAnimated] = useState(still);
   // Wie in de toestelinstellingen 'Minder beweging' kiest, krijgt een stilstaand beeld en start zelf.
   const [reduceMotion, setReduceMotion] = useState(false);

@@ -1,22 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/js-tabs';
 
-import { Colors } from '@/constants/theme';
+import { useColors } from '@/lib/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
 const icon = (name: IconName) =>
   function TabIcon({ color, size }: { color: unknown; size: number }) {
     return (
-      <Ionicons
-        name={name}
-        color={typeof color === 'string' ? color : Colors.textSecondary}
-        size={size}
-      />
+      <Ionicons name={name} color={typeof color === 'string' ? color : undefined} size={size} />
     );
   };
 
 export default function TabLayout() {
+  const Colors = useColors();
   return (
     <Tabs
       screenOptions={{

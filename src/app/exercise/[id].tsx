@@ -4,12 +4,15 @@ import { ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } fr
 import { Button } from '@/components/button';
 import { ExerciseAnimation } from '@/components/exercise-animation';
 import { LineChart } from '@/components/line-chart';
-import { Colors, Spacing } from '@/constants/theme';
+import { MuscleMap } from '@/components/muscle-map';
+import { Spacing, type Palette } from '@/constants/theme';
 import { getExercise } from '@/data/exercises';
 import { describeEntry, formatDate, personalRecord, progressSeries, sessionsFor } from '@/lib/log';
 import { useStore } from '@/lib/store';
+import { useColors, useThemed } from '@/lib/theme';
 
 function Chips({ items, strong }: { items: string[]; strong?: boolean }) {
+  const styles = useThemed(makeStyles);
   return (
     <>
       {items.map((m) => (
@@ -22,6 +25,7 @@ function Chips({ items, strong }: { items: string[]; strong?: boolean }) {
 }
 
 function Steps({ title, items, numbered }: { title: string; items: string[]; numbered?: boolean }) {
+  const styles = useThemed(makeStyles);
   return (
     <View style={styles.block}>
       <Text style={styles.heading}>{title}</Text>
@@ -36,6 +40,8 @@ function Steps({ title, items, numbered }: { title: string; items: string[]; num
 }
 
 export default function ExerciseScreen() {
+  const Colors = useColors();
+  const styles = useThemed(makeStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width } = useWindowDimensions();
   const router = useRouter();
@@ -69,6 +75,9 @@ export default function ExerciseScreen() {
       <View style={styles.chips}>
         <Chips items={exercise.primary} strong />
         <Chips items={exercise.secondary} />
+      </View>
+      <View style={styles.block}>
+        <MuscleMap primary={exercise.primary} secondary={exercise.secondary} />
       </View>
       <View style={styles.block}>
         <Button
@@ -125,88 +134,89 @@ export default function ExerciseScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    padding: Spacing.three,
-    paddingBottom: Spacing.five,
-    width: '100%',
-    maxWidth: 600,
-    alignSelf: 'center',
-  },
-  center: { alignItems: 'center' },
-  missing: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: Spacing.four,
-  },
-  title: {
-    color: Colors.text,
-    fontSize: 26,
-    fontWeight: '700',
-    marginTop: Spacing.three,
-  },
-  equipment: {
-    color: Colors.textSecondary,
-    fontSize: 15,
-    marginTop: Spacing.one,
-  },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-    marginTop: Spacing.three,
-  },
-  chip: {
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: Colors.cardRaised,
-  },
-  chipStrong: { backgroundColor: Colors.accent },
-  chipText: { color: Colors.text, fontSize: 14 },
-  chipTextStrong: { color: Colors.onAccent, fontWeight: '600' },
-  block: { marginTop: Spacing.four, gap: Spacing.two },
-  heading: { color: Colors.text, fontSize: 19, fontWeight: '700' },
-  step: { flexDirection: 'row', gap: Spacing.two },
-  bullet: {
-    color: Colors.accent,
-    fontSize: 16,
-    lineHeight: 23,
-    fontWeight: '700',
-    minWidth: 20,
-  },
-  stepText: { color: Colors.text, fontSize: 16, lineHeight: 23, flex: 1 },
-  noteBlock: { marginTop: Spacing.three, gap: Spacing.one },
-  noteLabel: { color: Colors.textSecondary, fontSize: 13 },
-  note: {
-    backgroundColor: Colors.card,
-    borderRadius: 12,
-    color: Colors.text,
-    fontSize: 16,
-    minHeight: 48,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: 12,
-  },
-  muted: { color: Colors.textSecondary, fontSize: 15 },
-  record: {
-    backgroundColor: Colors.card,
-    borderRadius: 14,
-    padding: Spacing.three,
-    gap: 2,
-  },
-  recordLabel: {
-    color: Colors.record,
-    fontSize: 13,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-  },
-  recordValue: { color: Colors.text, fontSize: 24, fontWeight: '800' },
-  session: {
-    flexDirection: 'row',
-    gap: Spacing.three,
-    paddingVertical: Spacing.one,
-  },
-  sessionDate: { color: Colors.textSecondary, fontSize: 15, width: 84 },
-  sessionSets: { color: Colors.text, fontSize: 15, flex: 1, lineHeight: 21 },
-});
+const makeStyles = (Colors: Palette) =>
+  StyleSheet.create({
+    content: {
+      padding: Spacing.three,
+      paddingBottom: Spacing.five,
+      width: '100%',
+      maxWidth: 600,
+      alignSelf: 'center',
+    },
+    center: { alignItems: 'center' },
+    missing: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: Spacing.four,
+    },
+    title: {
+      color: Colors.text,
+      fontSize: 26,
+      fontWeight: '700',
+      marginTop: Spacing.three,
+    },
+    equipment: {
+      color: Colors.textSecondary,
+      fontSize: 15,
+      marginTop: Spacing.one,
+    },
+    chips: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: Spacing.two,
+      marginTop: Spacing.three,
+    },
+    chip: {
+      borderRadius: 999,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      backgroundColor: Colors.cardRaised,
+    },
+    chipStrong: { backgroundColor: Colors.accent },
+    chipText: { color: Colors.text, fontSize: 14 },
+    chipTextStrong: { color: Colors.onAccent, fontWeight: '600' },
+    block: { marginTop: Spacing.four, gap: Spacing.two },
+    heading: { color: Colors.text, fontSize: 19, fontWeight: '700' },
+    step: { flexDirection: 'row', gap: Spacing.two },
+    bullet: {
+      color: Colors.accent,
+      fontSize: 16,
+      lineHeight: 23,
+      fontWeight: '700',
+      minWidth: 20,
+    },
+    stepText: { color: Colors.text, fontSize: 16, lineHeight: 23, flex: 1 },
+    noteBlock: { marginTop: Spacing.three, gap: Spacing.one },
+    noteLabel: { color: Colors.textSecondary, fontSize: 13 },
+    note: {
+      backgroundColor: Colors.card,
+      borderRadius: 12,
+      color: Colors.text,
+      fontSize: 16,
+      minHeight: 48,
+      paddingHorizontal: Spacing.three,
+      paddingVertical: 12,
+    },
+    muted: { color: Colors.textSecondary, fontSize: 15 },
+    record: {
+      backgroundColor: Colors.card,
+      borderRadius: 14,
+      padding: Spacing.three,
+      gap: 2,
+    },
+    recordLabel: {
+      color: Colors.record,
+      fontSize: 13,
+      fontWeight: '700',
+      textTransform: 'uppercase',
+    },
+    recordValue: { color: Colors.text, fontSize: 24, fontWeight: '800' },
+    session: {
+      flexDirection: 'row',
+      gap: Spacing.three,
+      paddingVertical: Spacing.one,
+    },
+    sessionDate: { color: Colors.textSecondary, fontSize: 15, width: 84 },
+    sessionSets: { color: Colors.text, fontSize: 15, flex: 1, lineHeight: 21 },
+  });

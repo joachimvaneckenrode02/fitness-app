@@ -15,12 +15,18 @@ import {
   type MeasureKey,
   type Measurement,
 } from '@/lib/body';
+import { getExercise } from '@/data/exercises';
+import type { BackupData } from '@/lib/backup';
 import { dateKey, sanitizeEntries, type LogEntry } from '@/lib/log';
+import { sanitizeRoutines, type Routine } from '@/lib/routines';
 
 const ENTRIES_KEY = 'fitness.entries.v1';
 const PLAN_KEY = 'fitness.plan.v1';
 const NOTES_KEY = 'fitness.notes.v1';
 const BODY_KEY = 'fitness.body.v1';
+const ROUTINES_KEY = 'fitness.routines.v1';
+
+const known = (id: string) => getExercise(id) !== undefined;
 
 /** Standaard rusttijd na een krachtset, in seconden. */
 export const REST_SECONDS = 90;
@@ -54,6 +60,16 @@ type Store = {
   undoRemove: () => void;
   dismissRemoved: () => void;
   addToToday: (exerciseId: string) => void;
+  /** Trainingsschema's: vaste lijsten oefeningen die je in één keer start. */
+  routines: Routine[];
+  /** Maakt een schema en geeft de id terug. */
+  addRoutine: (name: string, exerciseIds: string[]) => string;
+  updateRoutine: (id: string, change: Partial<Omit<Routine, 'id'>>) => void;
+  removeRoutine: (id: string) => void;
+  /** Zet alle oefeningen van een lijst in de training van vandaag. */
+  addManyToToday: (exerciseIds: string[]) => void;
+  /** Vervangt alle gegevens door die uit een back-up. */
+  importAll: (data: BackupData) => void;
   removeFromToday: (exerciseId: string) => void;
   clearAll: () => void;
 };
@@ -77,6 +93,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [notes, setNotes] = useState<{ [exerciseId: string]: string }>({});
   const [restEnd, setRestEnd] = useState<number | null>(null);
   const [measurements, setMeasurements] = useState<Measurement[]>([]);
+  const [routines, setRoutines] = useState<Routine[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,13 +102,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       let storedPlan: Plan | undefined;
       const storedNotes: { [exerciseId: string]: string } = {};
       let storedBody: Measurement[] = [];
+      let storedRoutines: Routine[] = [];
       try {
-        const [rawEntries, rawPlan, rawNotes, rawBody] = await Promise.all([
+        const [rawEntries, rawPlan, rawNotes, rawBody, rawRoutines] = await Promise.all([
           AsyncStorage.getItem(ENTRIES_KEY),
           AsyncStorage.getItem(PLAN_KEY),
           AsyncStorage.getItem(NOTES_KEY),
           AsyncStorage.getItem(BODY_KEY),
+          AsyncStorage.getItem(ROUTINES_KEY),
         ]);
+        if (rawRoutines) storedRoutines = sanitizeRoutines(JSON.parse(rawRoutines), known);
         if (rawBody) storedBody = sanitizeMeasurements(JSON.parse(rawBody));
         if (rawNotes) {
           const n = JSON.parse(rawNotes);
@@ -117,6 +137,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (storedPlan) setPlan(storedPlan);
       setNotes(storedNotes);
       setMeasurements(storedBody);
+      setRoutines(storedRoutines);
       setLoaded(true);
     })();
     return () => {
@@ -220,6 +241,54 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [updatePlan],
   );
 
+  const addManyToToday = useCallback(
+    (exerciseIds: string[]) =>
+      updatePlan((ids) => [...ids, ...exerciseIds.filter((id) => known(id) && !ids.includes(id))]),
+    [updatePlan],
+  );
+
+  const addRoutine = useCallback((name: string, exerciseIds: string[]) => {
+    const id = newId();
+    setRoutines((prev) => {
+      const next = [...prev, { id, name, exerciseIds: [...new Set(exerciseIds)] }];
+      save(ROUTINES_KEY, next);
+      return next;
+    });
+    return id;
+  }, []);
+
+  const updateRoutine = useCallback((id: string, change: Partial<Omit<Routine, 'id'>>) => {
+    setRoutines((prev) => {
+      const next = prev.map((r) => (r.id === id ? { ...r, ...change } : r));
+      save(ROUTINES_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const removeRoutine = useCallback((id: string) => {
+    setRoutines((prev) => {
+      const next = prev.filter((r) => r.id !== id);
+      save(ROUTINES_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const importAll = useCallback((data: BackupData) => {
+    const plan = { date: dateKey(new Date()), ids: [] };
+    setEntries(data.entries);
+    setNotes(data.notes);
+    setMeasurements(data.measurements);
+    setRoutines(data.routines);
+    setPlan(plan);
+    setRestEnd(null);
+    setRemovedEntry(null);
+    save(ENTRIES_KEY, data.entries);
+    save(NOTES_KEY, data.notes);
+    save(BODY_KEY, data.measurements);
+    save(ROUTINES_KEY, data.routines);
+    save(PLAN_KEY, plan);
+  }, []);
+
   const removeFromToday = useCallback(
     (exerciseId: string) => {
       updatePlan((ids) => ids.filter((id) => id !== exerciseId));
@@ -238,9 +307,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setPlan({ date: dateKey(new Date()), ids: [] });
     setNotes({});
     setMeasurements([]);
+    setRoutines([]);
     setRestEnd(null);
     setRemovedEntry(null);
-    AsyncStorage.multiRemove([ENTRIES_KEY, PLAN_KEY, NOTES_KEY, BODY_KEY]).catch(() => {});
+    AsyncStorage.multiRemove([ENTRIES_KEY, PLAN_KEY, NOTES_KEY, BODY_KEY, ROUTINES_KEY]).catch(
+      () => {},
+    );
   }, []);
 
   const value = useMemo(
@@ -262,6 +334,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       undoRemove,
       dismissRemoved,
       addToToday,
+      routines,
+      addRoutine,
+      updateRoutine,
+      removeRoutine,
+      addManyToToday,
+      importAll,
       removeFromToday,
       clearAll,
     }),
@@ -283,6 +361,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       undoRemove,
       dismissRemoved,
       addToToday,
+      routines,
+      addRoutine,
+      updateRoutine,
+      removeRoutine,
+      addManyToToday,
+      importAll,
       removeFromToday,
       clearAll,
     ],

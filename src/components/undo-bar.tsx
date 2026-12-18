@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing, type Palette } from '@/constants/theme';
 import { getExercise } from '@/data/exercises';
 import { tap } from '@/lib/haptics';
 import { describeEntry } from '@/lib/log';
 import { useStore } from '@/lib/store';
+import { useThemed } from '@/lib/theme';
 
 const SECONDS = 6;
 
@@ -15,6 +16,7 @@ const SECONDS = 6;
  * buiten beeld staat.
  */
 export function UndoBar() {
+  const styles = useThemed(makeStyles);
   const { removedEntry, undoRemove, dismissRemoved } = useStore();
 
   useEffect(() => {
@@ -46,19 +48,20 @@ export function UndoBar() {
   );
 }
 
-const styles = StyleSheet.create({
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    backgroundColor: Colors.cardRaised,
-    borderTopWidth: 1,
-    borderTopColor: Colors.accent,
-    paddingLeft: Spacing.three,
-    paddingRight: Spacing.one,
-    minHeight: 56,
-  },
-  text: { flex: 1, color: Colors.text, fontSize: 15 },
-  button: { minHeight: 48, justifyContent: 'center', paddingHorizontal: Spacing.two },
-  action: { color: Colors.accent, fontSize: 16, fontWeight: '700' },
-});
+const makeStyles = (Colors: Palette) =>
+  StyleSheet.create({
+    bar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.two,
+      backgroundColor: Colors.cardRaised,
+      borderTopWidth: 1,
+      borderTopColor: Colors.accent,
+      paddingLeft: Spacing.three,
+      paddingRight: Spacing.one,
+      minHeight: 56,
+    },
+    text: { flex: 1, color: Colors.text, fontSize: 15 },
+    button: { minHeight: 48, justifyContent: 'center', paddingHorizontal: Spacing.two },
+    action: { color: Colors.accent, fontSize: 16, fontWeight: '700' },
+  });

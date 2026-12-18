@@ -2,13 +2,15 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Calendar } from '@/components/calendar';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing, type Palette } from '@/constants/theme';
 import { getExercise } from '@/data/exercises';
 import { getMeasure, latestMeasurement } from '@/lib/body';
 import { daysThisWeek, formatDate, formatNumber, personalRecord, workoutDays } from '@/lib/log';
 import { useStore } from '@/lib/store';
+import { useThemed } from '@/lib/theme';
 
 function Stat({ value, label, testID }: { value: number; label: string; testID: string }) {
+  const styles = useThemed(makeStyles);
   return (
     <View style={styles.stat}>
       <Text style={styles.statValue} testID={testID}>
@@ -20,6 +22,7 @@ function Stat({ value, label, testID }: { value: number; label: string; testID: 
 }
 
 export default function ProgressScreen() {
+  const styles = useThemed(makeStyles);
   const router = useRouter();
   const { entries, measurements } = useStore();
   const weight = latestMeasurement(measurements, 'weight');
@@ -109,48 +112,49 @@ export default function ProgressScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    padding: Spacing.three,
-    paddingBottom: Spacing.five,
-    gap: Spacing.two,
-  },
-  stats: {
-    flexDirection: 'row',
-    gap: Spacing.three,
-    marginBottom: Spacing.two,
-  },
-  stat: {
-    flex: 1,
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: Spacing.three,
-  },
-  statValue: { color: Colors.accent, fontSize: 34, fontWeight: '800' },
-  statLabel: { color: Colors.textSecondary, fontSize: 14 },
-  heading: {
-    color: Colors.text,
-    fontSize: 19,
-    fontWeight: '700',
-    marginTop: Spacing.three,
-  },
-  muted: { color: Colors.textSecondary, fontSize: 15, lineHeight: 21 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-    borderRadius: 14,
-    padding: Spacing.three,
-    minHeight: 64,
-  },
-  rowText: { flex: 1, gap: 2 },
-  name: { color: Colors.text, fontSize: 17, fontWeight: '600' },
-  chevron: { color: Colors.textSecondary, fontSize: 24 },
-  day: {
-    backgroundColor: Colors.card,
-    borderRadius: 14,
-    padding: Spacing.three,
-    gap: 2,
-  },
-  dayDate: { color: Colors.text, fontSize: 16, fontWeight: '600' },
-});
+const makeStyles = (Colors: Palette) =>
+  StyleSheet.create({
+    content: {
+      padding: Spacing.three,
+      paddingBottom: Spacing.five,
+      gap: Spacing.two,
+    },
+    stats: {
+      flexDirection: 'row',
+      gap: Spacing.three,
+      marginBottom: Spacing.two,
+    },
+    stat: {
+      flex: 1,
+      backgroundColor: Colors.card,
+      borderRadius: 16,
+      padding: Spacing.three,
+    },
+    statValue: { color: Colors.accent, fontSize: 34, fontWeight: '800' },
+    statLabel: { color: Colors.textSecondary, fontSize: 14 },
+    heading: {
+      color: Colors.text,
+      fontSize: 19,
+      fontWeight: '700',
+      marginTop: Spacing.three,
+    },
+    muted: { color: Colors.textSecondary, fontSize: 15, lineHeight: 21 },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: Colors.card,
+      borderRadius: 14,
+      padding: Spacing.three,
+      minHeight: 64,
+    },
+    rowText: { flex: 1, gap: 2 },
+    name: { color: Colors.text, fontSize: 17, fontWeight: '600' },
+    chevron: { color: Colors.textSecondary, fontSize: 24 },
+    day: {
+      backgroundColor: Colors.card,
+      borderRadius: 14,
+      padding: Spacing.three,
+      gap: 2,
+    },
+    dayDate: { color: Colors.text, fontSize: 16, fontWeight: '600' },
+  });

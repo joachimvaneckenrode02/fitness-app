@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing, type Palette } from '@/constants/theme';
 import { formatDate, formatNumber, plural, type Point } from '@/lib/log';
+import { useColors, useThemed } from '@/lib/theme';
 
 type Props = {
   points: Point[];
@@ -22,6 +23,8 @@ export function LineChart({
   width,
   noun = ['trainingsdag', 'trainingsdagen'],
 }: Props) {
+  const Colors = useColors();
+  const styles = useThemed(makeStyles);
   if (points.length === 0) return null;
   const values = points.map((p) => p.value);
   const min = Math.min(...values);
@@ -92,25 +95,26 @@ export function LineChart({
   );
 }
 
-const styles = StyleSheet.create({
-  headline: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-    marginBottom: Spacing.one,
-  },
-  big: {
-    color: Colors.text,
-    fontSize: 34,
-    fontWeight: '800',
-    fontVariant: ['tabular-nums'],
-  },
-  change: { color: Colors.textSecondary, fontSize: 15 },
-  labels: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.one,
-  },
-  label: { color: Colors.textSecondary, fontSize: 13 },
-});
+const makeStyles = (Colors: Palette) =>
+  StyleSheet.create({
+    headline: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      flexWrap: 'wrap',
+      gap: Spacing.two,
+      marginBottom: Spacing.one,
+    },
+    big: {
+      color: Colors.text,
+      fontSize: 34,
+      fontWeight: '800',
+      fontVariant: ['tabular-nums'],
+    },
+    change: { color: Colors.textSecondary, fontSize: 15 },
+    labels: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingHorizontal: Spacing.one,
+    },
+    label: { color: Colors.textSecondary, fontSize: 13 },
+  });

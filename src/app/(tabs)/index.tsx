@@ -8,14 +8,17 @@ import { ExerciseAnimation } from '@/components/exercise-animation';
 import { RestBar } from '@/components/rest-bar';
 import { SetLogger } from '@/components/set-logger';
 import { UndoBar } from '@/components/undo-bar';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing, type Palette } from '@/constants/theme';
 import { getExercise } from '@/data/exercises';
 import { dateKey, formatDate } from '@/lib/log';
 import { useStore } from '@/lib/store';
+import { useColors, useThemed } from '@/lib/theme';
 
 export default function TodayScreen() {
+  const Colors = useColors();
+  const styles = useThemed(makeStyles);
   const router = useRouter();
-  const { loaded, todayIds, removeFromToday } = useStore();
+  const { loaded, todayIds, removeFromToday, addRoutine } = useStore();
   const today = dateKey(new Date());
   const training = todayIds.length > 0;
 
@@ -115,6 +118,26 @@ export default function TodayScreen() {
           onPress={() => router.push('/pick')}
           testID="add-exercise"
         />
+        {exercises.length === 0 ? (
+          <Button
+            label="Schema starten"
+            variant="secondary"
+            onPress={() => router.push('/routines')}
+            testID="start-routine"
+          />
+        ) : (
+          <Button
+            label="Bewaar deze training als schema"
+            variant="secondary"
+            onPress={() =>
+              router.push({
+                pathname: '/routine/[id]',
+                params: { id: addRoutine(`Training van ${formatDate(today)}`, todayIds) },
+              })
+            }
+            testID="save-as-routine"
+          />
+        )}
       </ScrollView>
       <UndoBar />
       <RestBar />
@@ -122,43 +145,44 @@ export default function TodayScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  content: {
-    padding: Spacing.three,
-    paddingBottom: Spacing.five,
-    gap: Spacing.three,
-  },
-  date: { color: Colors.textSecondary, fontSize: 15 },
-  empty: {
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: Spacing.four,
-    gap: Spacing.two,
-  },
-  emptyTitle: { color: Colors.text, fontSize: 20, fontWeight: '700' },
-  emptyText: { color: Colors.textSecondary, fontSize: 16, lineHeight: 23 },
-  card: {
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: Spacing.three,
-    gap: Spacing.three,
-  },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  cardTitle: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-  },
-  cardText: { flex: 1, gap: 2 },
-  name: { color: Colors.text, fontSize: 18, fontWeight: '700' },
-  link: { color: Colors.accent, fontSize: 14 },
-  drop: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.two,
-  },
-  dropText: { color: Colors.textSecondary, fontSize: 14 },
-});
+const makeStyles = (Colors: Palette) =>
+  StyleSheet.create({
+    screen: { flex: 1 },
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+    content: {
+      padding: Spacing.three,
+      paddingBottom: Spacing.five,
+      gap: Spacing.three,
+    },
+    date: { color: Colors.textSecondary, fontSize: 15 },
+    empty: {
+      backgroundColor: Colors.card,
+      borderRadius: 16,
+      padding: Spacing.four,
+      gap: Spacing.two,
+    },
+    emptyTitle: { color: Colors.text, fontSize: 20, fontWeight: '700' },
+    emptyText: { color: Colors.textSecondary, fontSize: 16, lineHeight: 23 },
+    card: {
+      backgroundColor: Colors.card,
+      borderRadius: 16,
+      padding: Spacing.three,
+      gap: Spacing.three,
+    },
+    cardHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+    cardTitle: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.three,
+    },
+    cardText: { flex: 1, gap: 2 },
+    name: { color: Colors.text, fontSize: 18, fontWeight: '700' },
+    link: { color: Colors.accent, fontSize: 14 },
+    drop: {
+      minHeight: 44,
+      justifyContent: 'center',
+      paddingHorizontal: Spacing.two,
+    },
+    dropText: { color: Colors.textSecondary, fontSize: 14 },
+  });
