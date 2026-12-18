@@ -1,0 +1,281 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+
+import {
+  sanitizeMeasurements,
+  upsertMeasurement,
+  type MeasureKey,
+  type Measurement,
+} from '@/lib/body';
+import { dateKey, sanitizeEntries, type LogEntry } from '@/lib/log';
+
+const ENTRIES_KEY = 'fitness.entries.v1';
+const PLAN_KEY = 'fitness.plan.v1';
+const NOTES_KEY = 'fitness.notes.v1';
+const BODY_KEY = 'fitness.body.v1';
+
+/** Standaard rusttijd na een krachtset, in seconden. */
+export const REST_SECONDS = 90;
+
+type Plan = { date: string; ids: string[] };
+
+type Store = {
+  /** Pas waar zodra de opgeslagen gegevens ingelezen zijn. */
+  loaded: boolean;
+  entries: LogEntry[];
+  /** Oefeningen van de training van vandaag, in de gekozen volgorde. */
+  todayIds: string[];
+  /** Eigen notitie per oefening, bijvoorbeeld de zithoogte van het toestel. */
+  notes: { [exerciseId: string]: string };
+  setNote: (exerciseId: string, text: string) => void;
+  /** Lichaamsmaten: gewicht, vetpercentage en omtrekken. */
+  measurements: Measurement[];
+  /** Bewaart een meting voor vandaag; een eerdere meting van vandaag wordt vervangen. */
+  addMeasurement: (type: MeasureKey, value: number) => void;
+  removeMeasurement: (id: string) => void;
+  /** Tijdstip (ms) waarop de rusttijd afloopt, of null als er geen timer loopt. */
+  restEnd: number | null;
+  startRest: (seconds: number) => void;
+  stopRest: () => void;
+  addEntry: (entry: Omit<LogEntry, 'id' | 'ts' | 'date'>) => void;
+  removeEntry: (id: string) => void;
+  /** Zet een verwijderde set terug (ongedaan maken). */
+  restoreEntry: (entry: LogEntry) => void;
+  addToToday: (exerciseId: string) => void;
+  removeFromToday: (exerciseId: string) => void;
+  clearAll: () => void;
+};
+
+const StoreContext = createContext<Store | null>(null);
+
+const save = (key: string, value: unknown) => {
+  // Opslaan mag de app nooit laten crashen; bij een fout blijven de gegevens in het geheugen staan.
+  AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {});
+};
+
+const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [loaded, setLoaded] = useState(false);
+  const [entries, setEntries] = useState<LogEntry[]>([]);
+  const [plan, setPlan] = useState<Plan>({
+    date: dateKey(new Date()),
+    ids: [],
+  });
+  const [notes, setNotes] = useState<{ [exerciseId: string]: string }>({});
+  const [restEnd, setRestEnd] = useState<number | null>(null);
+  const [measurements, setMeasurements] = useState<Measurement[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      let storedEntries: LogEntry[] = [];
+      let storedPlan: Plan | undefined;
+      const storedNotes: { [exerciseId: string]: string } = {};
+      let storedBody: Measurement[] = [];
+      try {
+        const [rawEntries, rawPlan, rawNotes, rawBody] = await Promise.all([
+          AsyncStorage.getItem(ENTRIES_KEY),
+          AsyncStorage.getItem(PLAN_KEY),
+          AsyncStorage.getItem(NOTES_KEY),
+          AsyncStorage.getItem(BODY_KEY),
+        ]);
+        if (rawBody) storedBody = sanitizeMeasurements(JSON.parse(rawBody));
+        if (rawNotes) {
+          const n = JSON.parse(rawNotes);
+          if (n && typeof n === 'object' && !Array.isArray(n)) {
+            for (const [k, v] of Object.entries(n)) if (typeof v === 'string') storedNotes[k] = v;
+          }
+        }
+        if (rawEntries) storedEntries = sanitizeEntries(JSON.parse(rawEntries));
+        if (rawPlan) {
+          const p = JSON.parse(rawPlan);
+          if (p && typeof p.date === 'string' && Array.isArray(p.ids)) {
+            storedPlan = {
+              date: p.date,
+              ids: p.ids.filter((x: unknown) => typeof x === 'string'),
+            };
+          }
+        }
+      } catch {
+        // Beschadigde opslag: start leeg in plaats van te crashen.
+      }
+      if (cancelled) return;
+      setEntries(storedEntries);
+      if (storedPlan) setPlan(storedPlan);
+      setNotes(storedNotes);
+      setMeasurements(storedBody);
+      setLoaded(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const today = dateKey(new Date());
+
+  const todayIds = useMemo(() => {
+    const planned = plan.date === today ? plan.ids : [];
+    const logged = entries
+      .filter((e) => e.date === today)
+      .sort((a, b) => a.ts - b.ts)
+      .map((e) => e.exerciseId);
+    return [...new Set([...planned, ...logged])];
+  }, [plan, entries, today]);
+
+  const addEntry = useCallback((entry: Omit<LogEntry, 'id' | 'ts' | 'date'>) => {
+    const now = new Date();
+    const created = {
+      ...entry,
+      id: newId(),
+      ts: now.getTime(),
+      date: dateKey(now),
+    };
+    setEntries((prev) => {
+      const next = [...prev, created];
+      save(ENTRIES_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const removeEntry = useCallback((id: string) => {
+    setEntries((prev) => {
+      const next = prev.filter((e) => e.id !== id);
+      save(ENTRIES_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const restoreEntry = useCallback((entry: LogEntry) => {
+    setEntries((prev) => {
+      if (prev.some((e) => e.id === entry.id)) return prev;
+      const next = [...prev, entry].sort((a, b) => a.ts - b.ts);
+      save(ENTRIES_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const setNote = useCallback((exerciseId: string, text: string) => {
+    setNotes((prev) => {
+      const next = { ...prev, [exerciseId]: text };
+      if (text.trim() === '') delete next[exerciseId];
+      save(NOTES_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const addMeasurement = useCallback((type: MeasureKey, value: number) => {
+    const now = new Date();
+    const created = { id: newId(), type, value, ts: now.getTime(), date: dateKey(now) };
+    setMeasurements((prev) => {
+      const next = upsertMeasurement(prev, created);
+      save(BODY_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const removeMeasurement = useCallback((id: string) => {
+    setMeasurements((prev) => {
+      const next = prev.filter((m) => m.id !== id);
+      save(BODY_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const startRest = useCallback((seconds: number) => setRestEnd(Date.now() + seconds * 1000), []);
+  const stopRest = useCallback(() => setRestEnd(null), []);
+
+  const updatePlan = useCallback((change: (ids: string[]) => string[]) => {
+    setPlan((prev) => {
+      const date = dateKey(new Date());
+      const next = { date, ids: change(prev.date === date ? prev.ids : []) };
+      save(PLAN_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const addToToday = useCallback(
+    (exerciseId: string) =>
+      updatePlan((ids) => (ids.includes(exerciseId) ? ids : [...ids, exerciseId])),
+    [updatePlan],
+  );
+
+  const removeFromToday = useCallback(
+    (exerciseId: string) => {
+      updatePlan((ids) => ids.filter((id) => id !== exerciseId));
+      setEntries((prev) => {
+        const date = dateKey(new Date());
+        const next = prev.filter((e) => !(e.exerciseId === exerciseId && e.date === date));
+        if (next.length !== prev.length) save(ENTRIES_KEY, next);
+        return next;
+      });
+    },
+    [updatePlan],
+  );
+
+  const clearAll = useCallback(() => {
+    setEntries([]);
+    setPlan({ date: dateKey(new Date()), ids: [] });
+    setNotes({});
+    setMeasurements([]);
+    setRestEnd(null);
+    AsyncStorage.multiRemove([ENTRIES_KEY, PLAN_KEY, NOTES_KEY, BODY_KEY]).catch(() => {});
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      loaded,
+      entries,
+      todayIds,
+      notes,
+      setNote,
+      measurements,
+      addMeasurement,
+      removeMeasurement,
+      restEnd,
+      startRest,
+      stopRest,
+      addEntry,
+      removeEntry,
+      restoreEntry,
+      addToToday,
+      removeFromToday,
+      clearAll,
+    }),
+    [
+      loaded,
+      entries,
+      todayIds,
+      notes,
+      setNote,
+      measurements,
+      addMeasurement,
+      removeMeasurement,
+      restEnd,
+      startRest,
+      stopRest,
+      addEntry,
+      removeEntry,
+      restoreEntry,
+      addToToday,
+      removeFromToday,
+      clearAll,
+    ],
+  );
+
+  return <StoreContext value={value}>{children}</StoreContext>;
+}
+
+export function useStore(): Store {
+  const store = use(StoreContext);
+  if (!store) throw new Error('useStore moet binnen StoreProvider gebruikt worden.');
+  return store;
+}

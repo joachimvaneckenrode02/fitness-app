@@ -1,9 +1,16 @@
+/// <reference types="node" />
 // Tekent van elke oefening de begin-, midden- en eindhouding naar een SVG-overzicht.
 // Gebruik: npx tsx scripts/preview-animations.ts > /tmp/preview.svg
 import { buildShapes, type Shape } from '../src/animation/figure';
 import { EXERCISES } from '../src/data/exercises';
 
-const COLORS = { body: '#F2F4F7', bodyFar: '#7C8594', gear: '#5A6473', accent: '#C6F432', ground: '#3A414D' };
+const COLORS = {
+  body: '#F2F4F7',
+  bodyFar: '#7C8594',
+  gear: '#5A6473',
+  accent: '#C6F432',
+  ground: '#3A414D',
+};
 const draw = (s: Shape) =>
   s.k === 'line'
     ? `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${COLORS[s.c]}" stroke-width="${s.w}" stroke-linecap="round"/>`

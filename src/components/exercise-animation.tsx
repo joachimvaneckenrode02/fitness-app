@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, Pressable, Text } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 
 import { buildShapes, phase, type AnimDef } from '@/animation/figure';
@@ -17,10 +17,26 @@ type Props = {
 /** Tekent het figuur met toestel en laat het tussen begin- en eindhouding bewegen. */
 export function ExerciseAnimation({ anim, size, playing = true, still = 0.5 }: Props) {
   const [animated, setAnimated] = useState(still);
-  const t = playing ? animated : still;
+  // Wie in de toestelinstellingen 'Minder beweging' kiest, krijgt een stilstaand beeld en start zelf.
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((on) => active && setReduceMotion(on))
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => {
+      active = false;
+      sub.remove();
+    };
+  }, []);
+  const paused = playing && reduceMotion && !started;
+  const running = playing && !paused;
+  const t = running ? animated : still;
 
   useEffect(() => {
-    if (!playing) return;
+    if (!running) return;
     let frame = 0;
     let last = 0;
     const start = Date.now();
@@ -35,15 +51,26 @@ export function ExerciseAnimation({ anim, size, playing = true, still = 0.5 }: P
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [anim, playing]);
+  }, [anim, running]);
 
   const c = Colors.figure;
   return (
-    <View
-      style={{ width: size, height: size, borderRadius: size * 0.08, backgroundColor: Colors.card }}
+    <Pressable
+      disabled={!paused}
+      onPress={() => setStarted(true)}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size * 0.08,
+        backgroundColor: Colors.card,
+      }}
       accessible
-      accessibilityRole="image"
-      accessibilityLabel="Bewegend voorbeeld van de oefening">
+      accessibilityRole={paused ? 'button' : 'image'}
+      accessibilityLabel={
+        paused
+          ? 'Voorbeeld van de oefening. Tik om af te spelen'
+          : 'Bewegend voorbeeld van de oefening'
+      }>
       <Svg width={size} height={size} viewBox="0 0 120 120">
         {buildShapes(anim, t).map((s, i) =>
           s.k === 'line' ? (
@@ -64,6 +91,19 @@ export function ExerciseAnimation({ anim, size, playing = true, still = 0.5 }: P
           ),
         )}
       </Svg>
-    </View>
+      {paused && (
+        <Text
+          style={{
+            position: 'absolute',
+            bottom: 8,
+            alignSelf: 'center',
+            color: Colors.accent,
+            fontSize: 15,
+            fontWeight: '700',
+          }}>
+          ▶ Tik om af te spelen
+        </Text>
+      )}
+    </Pressable>
   );
 }

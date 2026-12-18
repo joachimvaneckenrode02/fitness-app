@@ -1,0 +1,139 @@
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { useRouter } from 'expo-router';
+import { useEffect } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '@/components/button';
+import { ExerciseAnimation } from '@/components/exercise-animation';
+import { RestBar } from '@/components/rest-bar';
+import { SetLogger } from '@/components/set-logger';
+import { Colors, Spacing } from '@/constants/theme';
+import { getExercise } from '@/data/exercises';
+import { dateKey, formatDate } from '@/lib/log';
+import { useStore } from '@/lib/store';
+
+export default function TodayScreen() {
+  const router = useRouter();
+  const { loaded, todayIds, removeFromToday } = useStore();
+  const today = dateKey(new Date());
+  const training = todayIds.length > 0;
+
+  // Het scherm blijft aan zolang er een training bezig is.
+  useEffect(() => {
+    if (!training) return;
+    activateKeepAwakeAsync('training').catch(() => {});
+    return () => {
+      deactivateKeepAwake('training').catch(() => {});
+    };
+  }, [training]);
+
+  if (!loaded) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator color={Colors.accent} />
+      </View>
+    );
+  }
+
+  const exercises = todayIds.map(getExercise).filter((e) => e !== undefined);
+
+  return (
+    <View style={styles.screen}>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
+        <Text style={styles.date}>{formatDate(today, true)}</Text>
+        {exercises.length === 0 && (
+          <View style={styles.empty}>
+            <Text style={styles.emptyTitle}>Nog geen training vandaag</Text>
+            <Text style={styles.emptyText}>
+              Kies het toestel of de oefening waar je mee begint. Je ziet de uitleg en kunt meteen
+              je sets bijhouden.
+            </Text>
+          </View>
+        )}
+        {exercises.map((exercise) => (
+          <View key={exercise.id} style={styles.card} testID={`card-${exercise.id}`}>
+            <View style={styles.cardHead}>
+              <Pressable
+                style={styles.cardTitle}
+                onPress={() =>
+                  router.push({
+                    pathname: '/exercise/[id]',
+                    params: { id: exercise.id },
+                  })
+                }
+                accessibilityRole="button"
+                accessibilityLabel={`Uitleg van ${exercise.name}`}>
+                <ExerciseAnimation anim={exercise.anim} size={56} playing={false} />
+                <View style={styles.cardText}>
+                  <Text style={styles.name}>{exercise.name}</Text>
+                  <Text style={styles.link}>Uitleg en voorbeeld bekijken</Text>
+                </View>
+              </Pressable>
+              <Pressable
+                onPress={() => removeFromToday(exercise.id)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={`${exercise.name} uit de training van vandaag halen`}
+                testID={`drop-${exercise.id}`}
+                style={styles.drop}>
+                <Text style={styles.dropText}>Verwijder</Text>
+              </Pressable>
+            </View>
+            <SetLogger exercise={exercise} />
+          </View>
+        ))}
+        <Button
+          label="Oefening toevoegen"
+          onPress={() => router.push('/pick')}
+          testID="add-exercise"
+        />
+      </ScrollView>
+      <RestBar />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  content: {
+    padding: Spacing.three,
+    paddingBottom: Spacing.five,
+    gap: Spacing.three,
+  },
+  date: { color: Colors.textSecondary, fontSize: 15 },
+  empty: {
+    backgroundColor: Colors.card,
+    borderRadius: 16,
+    padding: Spacing.four,
+    gap: Spacing.two,
+  },
+  emptyTitle: { color: Colors.text, fontSize: 20, fontWeight: '700' },
+  emptyText: { color: Colors.textSecondary, fontSize: 16, lineHeight: 23 },
+  card: {
+    backgroundColor: Colors.card,
+    borderRadius: 16,
+    padding: Spacing.three,
+    gap: Spacing.three,
+  },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  cardTitle: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  cardText: { flex: 1, gap: 2 },
+  name: { color: Colors.text, fontSize: 18, fontWeight: '700' },
+  link: { color: Colors.accent, fontSize: 14 },
+  drop: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.two,
+  },
+  dropText: { color: Colors.textSecondary, fontSize: 14 },
+});
