@@ -5,11 +5,13 @@ import { Colors, Spacing } from '@/constants/theme';
 import { success } from '@/lib/haptics';
 import { formatClock } from '@/lib/log';
 import { useStore } from '@/lib/store';
+import { useKeyboardVisible } from '@/lib/use-keyboard-visible';
 
 /** Balk met de aflopende rusttijd. Start vanzelf na elke krachtset. */
 export function RestBar() {
   const { restEnd, startRest, stopRest } = useStore();
   const [now, setNow] = useState(() => Date.now());
+  const typing = useKeyboardVisible();
 
   useEffect(() => {
     if (restEnd === null) return;
@@ -28,7 +30,8 @@ export function RestBar() {
     return () => clearTimeout(timer);
   }, [done, stopRest]);
 
-  if (restEnd === null) return null;
+  // Tijdens het typen maakt de balk plaats voor de invoervelden; de timer loopt gewoon door.
+  if (restEnd === null || typing) return null;
 
   return (
     <View

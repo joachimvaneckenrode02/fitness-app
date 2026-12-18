@@ -27,6 +27,8 @@ export default function TabLayout() {
           backgroundColor: Colors.card,
           borderTopColor: Colors.border,
         },
+        // Anders schuift de tabbalk boven het toetsenbord en bedekt hij de invoervelden.
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: Colors.accent,
         tabBarInactiveTintColor: Colors.textSecondary,
         sceneStyle: { backgroundColor: Colors.background },
