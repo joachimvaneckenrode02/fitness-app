@@ -18,6 +18,7 @@ import {
   progressSeries,
   sanitizeEntries,
   sessionsFor,
+  stepNumber,
   stepReps,
   stepWeight,
   validateCardio,
@@ -309,4 +310,14 @@ test('plural kiest enkelvoud alleen bij 1', () => {
   assert.equal(plural(0, 'training', 'trainingen'), '0 trainingen');
   assert.equal(plural(1, 'training', 'trainingen'), '1 training');
   assert.equal(plural(2, 'gelogde set', 'gelogde sets'), '2 gelogde sets');
+});
+
+test('stepNumber houdt minuten en kilometers binnen de grenzen', () => {
+  assert.equal(stepNumber('30', 5, 1, 1440), '35');
+  assert.equal(stepNumber('3', -5, 1, 1440), '1');
+  assert.equal(stepNumber('', 5, 1, 1440), '5');
+  assert.equal(stepNumber('1440', 5, 1, 1440), '1440');
+  assert.equal(stepNumber('2,5', 0.5, 0, 1000), '3');
+  assert.equal(stepNumber('0,5', -0.5, 0, 1000), '0');
+  assert.equal(stepNumber('', -0.5, 0, 1000), '0');
 });

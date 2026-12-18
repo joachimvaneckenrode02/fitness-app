@@ -291,6 +291,12 @@ export function stepWeight(text: string, step: number): string {
   return formatNumber(Math.max(0, Math.min(1000, current + step)));
 }
 
+/** Past een getal aan met een stap en houdt het tussen `min` en `max`. Lege tekst telt als 0. */
+export function stepNumber(text: string, step: number, min: number, max: number): string {
+  const current = parseNumber(text) ?? 0;
+  return formatNumber(Math.max(min, Math.min(max, current + step)));
+}
+
 /** Past het aantal herhalingen aan met een stap; blijft een geheel getal van minstens 1. */
 export function stepReps(text: string, step: number): string {
   const current = Math.round(parseNumber(text) ?? 0);

@@ -1,6 +1,6 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { type ComponentRef, useEffect, useRef } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -27,6 +27,27 @@ export default function TodayScreen() {
     };
   }, [training]);
 
+  // Een pas toegevoegde oefening komt onderaan te staan: scrol ernaartoe zodat ze zichtbaar is.
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const shownCount = useRef<number | null>(null);
+  const scrollPending = useRef(false);
+  const count = loaded ? todayIds.length : null;
+  const scrollToNew = () => {
+    if (!scrollPending.current) return;
+    scrollPending.current = false;
+    scroll.current?.scrollToEnd({ animated: true });
+  };
+  useEffect(() => {
+    if (count === null) return;
+    const previous = shownCount.current;
+    shownCount.current = count;
+    if (previous === null || count <= previous) return;
+    // Scrol zodra de nieuwe kaart getekend is (onContentSizeChange), met een vangnet erachter.
+    scrollPending.current = true;
+    const timer = setTimeout(scrollToNew, 400);
+    return () => clearTimeout(timer);
+  }, [count]);
+
   if (!loaded) {
     return (
       <View style={styles.center}>
@@ -40,6 +61,8 @@ export default function TodayScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView
+        ref={scroll}
+        onContentSizeChange={scrollToNew}
         style={styles.screen}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"

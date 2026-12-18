@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Colors, Spacing } from '@/constants/theme';
 import type { Exercise } from '@/data/exercises';
@@ -12,6 +12,7 @@ import {
   formatNumber,
   isNewRecord,
   previousSession,
+  stepNumber,
   stepReps,
   stepWeight,
   validateCardio,
@@ -135,6 +136,8 @@ export function SetLogger({ exercise }: { exercise: Exercise }) {
     );
     if (isRecord) success();
     else tap();
+    // Het toetsenbord gaat dicht, zodat de gelogde set en de rest van het scherm zichtbaar zijn.
+    Keyboard.dismiss();
     if (!cardio) startRest(REST_SECONDS);
     setError('');
     // Terug naar het voorstel, dat nu de zonet gelogde set is.
@@ -224,40 +227,42 @@ export function SetLogger({ exercise }: { exercise: Exercise }) {
           <Text style={styles.saveText}>✓</Text>
         </Pressable>
       </View>
-      {!cardio && (
-        <View style={styles.row}>
-          <View style={styles.steps}>
-            <Step
-              label="− 2,5"
-              hint="2,5 kilo minder"
-              onPress={() => changeA(stepWeight(first, -2.5))}
-              testID={`minus-${exercise.id}`}
-            />
-            <Step
-              label="+ 2,5"
-              hint="2,5 kilo meer"
-              onPress={() => changeA(stepWeight(first, 2.5))}
-              testID={`plus-${exercise.id}`}
-            />
-          </View>
-          <View style={styles.steps}>
-            <Step
-              label="− 1"
-              hint="1 herhaling minder"
-              onPress={() => changeB(stepReps(second, -1))}
-              testID={`reps-minus-${exercise.id}`}
-            />
-            <Step
-              label="+ 1"
-              hint="1 herhaling meer"
-              onPress={() => changeB(stepReps(second, 1))}
-              testID={`reps-plus-${exercise.id}`}
-            />
-          </View>
-          {/* Even breed als het vinkje erboven, zodat de knoppen onder hun veld staan. */}
-          <View style={styles.saveSpacer} />
+      <View style={styles.row}>
+        <View style={styles.steps}>
+          <Step
+            label={cardio ? '− 5' : '− 2,5'}
+            hint={cardio ? '5 minuten minder' : '2,5 kilo minder'}
+            onPress={() =>
+              changeA(cardio ? stepNumber(first, -5, 1, 1440) : stepWeight(first, -2.5))
+            }
+            testID={`minus-${exercise.id}`}
+          />
+          <Step
+            label={cardio ? '+ 5' : '+ 2,5'}
+            hint={cardio ? '5 minuten meer' : '2,5 kilo meer'}
+            onPress={() => changeA(cardio ? stepNumber(first, 5, 1, 1440) : stepWeight(first, 2.5))}
+            testID={`plus-${exercise.id}`}
+          />
         </View>
-      )}
+        <View style={styles.steps}>
+          <Step
+            label={cardio ? '− 0,5' : '− 1'}
+            hint={cardio ? 'Een halve kilometer minder' : '1 herhaling minder'}
+            onPress={() =>
+              changeB(cardio ? stepNumber(second, -0.5, 0, 1000) : stepReps(second, -1))
+            }
+            testID={`reps-minus-${exercise.id}`}
+          />
+          <Step
+            label={cardio ? '+ 0,5' : '+ 1'}
+            hint={cardio ? 'Een halve kilometer meer' : '1 herhaling meer'}
+            onPress={() => changeB(cardio ? stepNumber(second, 0.5, 0, 1000) : stepReps(second, 1))}
+            testID={`reps-plus-${exercise.id}`}
+          />
+        </View>
+        {/* Even breed als het vinkje erboven, zodat de knoppen onder hun veld staan. */}
+        <View style={styles.saveSpacer} />
+      </View>
       {error !== '' && (
         <Text style={styles.error} accessibilityLiveRegion="polite" testID={`error-${exercise.id}`}>
           {error}
